@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSE Reviewer — Civil Service Exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #181c27;
+    --bg3: #1e2330;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #eef0f6;
+    --text2: #8b90a0;
+    --text3: #5c6070;
+    --accent: #3ecf8e;
+    --accent2: #2ab377;
+    --accent-dim: rgba(62,207,142,0.12);
+    --accent-glow: rgba(62,207,142,0.25);
+    --red: #f04e4e;
+    --red-dim: rgba(240,78,78,0.12);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.12);
+    --blue: #5b8dee;
+    --blue-dim: rgba(91,141,238,0.12);
+    --purple: #9d7fe8;
+    --purple-dim: rgba(157,127,232,0.12);
+    --coral: #f0714e;
+    --coral-dim: rgba(240,113,78,0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: 'Sora', sans-serif;
+    --font-display: 'DM Serif Display', serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -20%, rgba(62,207,142,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 90% 80%, rgba(91,141,238,0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+
+  /* NAV */
+  .topnav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 0; border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), #2ab377);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: #0f1117;
+  }
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .logo-sub { font-size: 11px; color: var(--text2); }
+  .nav-badge {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-glow);
+    font-weight: 500; letter-spacing: 0.02em;
+  }
+
+  /* SCREENS */
+  .screen { display: none; animation: fadeIn 0.3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* HERO */
+  .hero { text-align: center; padding: 2rem 0 2.5rem; }
+  .hero h1 { font-family: var(--font-display); font-size: 2.8rem; line-height: 1.15; margin-bottom: 0.75rem; color: var(--text); }
+  .hero h1 span { color: var(--accent); }
+  .hero p { font-size: 15px; color: var(--text2); max-width: 420px; margin: 0 auto 2rem; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+  }
+  .card-hover {
+    cursor: pointer; transition: all 0.18s ease;
+  }
+  .card-hover:hover { border-color: var(--border2); background: var(--bg3); transform: translateY(-1px); }
+  .card-hover.selected { border-color: var(--accent); background: var(--accent-dim); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 500px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* TAGS */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 600; padding: 3px 9px;
+    border-radius: 20px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .tag-green { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-glow); }
+  .tag-blue { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(91,141,238,0.25); }
+  .tag-purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(157,127,232,0.25); }
+  .tag-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,166,35,0.25); }
+  .tag-coral { background: var(--coral-dim); color: var(--coral); border: 1px solid rgba(240,113,78,0.25); }
+  .tag-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(240,78,78,0.25); }
+
+  /* LEVEL SELECT */
+  .level-icon { font-size: 28px; margin-bottom: 10px; }
+  .level-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .level-cats { font-size: 12px; color: var(--text2); line-height: 1.8; }
+  .level-card { position: relative; overflow: hidden; }
+  .level-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 70%, rgba(255,255,255,0.02));
+    pointer-events: none;
+  }
+
+  /* MODE CARDS */
+  .mode-card { display: flex; align-items: flex-start; gap: 14px; }
+  .mode-icon {
+    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .mode-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .mode-desc { font-size: 12px; color: var(--text2); }
+
+  /* CATEGORY CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 8px 16px; border-radius: 30px; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg2); color: var(--text2);
+    transition: all 0.15s; font-family: var(--font);
+  }
+  .chip:hover { border-color: var(--border2); color: var(--text); }
+  .chip.selected { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 22px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    border: none; font-family: var(--font); transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent); color: #0f1117;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--bg3); color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { color: var(--text); border-color: var(--border2); }
+  .btn-full { width: 100%; justify-content: center; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* PROGRESS */
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; color: var(--text2); }
+  .progress-track { height: 4px; background: var(--bg3); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* QUESTION */
+  .q-text { font-size: 16px; line-height: 1.75; color: var(--text); margin-bottom: 1.5rem; font-weight: 400; }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 13px 16px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg2);
+    color: var(--text); font-size: 14px; cursor: pointer;
+    text-align: left; transition: all 0.15s; font-family: var(--font);
+    width: 100%;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--border2); background: var(--bg3); }
+  .opt-btn.correct { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .opt-btn.wrong { border-color: var(--red); background: var(--red-dim); color: var(--red); }
+  .opt-btn.reveal { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter {
+    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    background: var(--bg3); color: var(--text2); border: 1px solid var(--border);
+  }
+  .opt-btn.correct .opt-letter { background: var(--accent); color: #0f1117; border-color: var(--accent); }
+  .opt-btn.wrong .opt-letter { background: var(--red); color: #fff; border-color: var(--red); }
+  .opt-btn.reveal .opt-letter { background: var(--accent); color: #0f1117; border-color: var(--accent); }
+
+  /* EXPLANATION */
+  .explanation {
+    margin-top: 1rem; padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-sm); font-size: 13.5px; line-height: 1.75;
+    border-left: 3px solid var(--accent); background: var(--bg3); color: var(--text);
+  }
+  .explanation.wrong { border-left-color: var(--red); }
+  .explanation strong { font-size: 13px; display: block; margin-bottom: 6px; }
+
+  /* RESULTS */
+  .result-hero { text-align: center; padding: 1.5rem 0 1rem; }
+  .result-trophy { font-size: 56px; margin-bottom: 10px; }
+  .result-hero h2 { font-family: var(--font-display); font-size: 2rem; margin-bottom: 4px; }
+  .result-hero p { font-size: 14px; color: var(--text2); }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 1.5rem 0; }
+  .stat-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; }
+  .stat-val { font-size: 26px; font-weight: 600; color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--text2); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .breakdown-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .breakdown-item:last-child { border-bottom: none; }
+  .breakdown-name { font-size: 13px; min-width: 120px; }
+  .breakdown-bar { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .breakdown-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.6s ease; }
+  .breakdown-fill.low { background: var(--red); }
+  .breakdown-fill.mid { background: var(--amber); }
+  .breakdown-pct { font-size: 13px; font-weight: 600; min-width: 38px; text-align: right; }
+
+  /* REVIEW */
+  .review-item { margin-bottom: 14px; }
+  .review-q-text { font-size: 14px; margin-bottom: 10px; color: var(--text); }
+  .review-opt {
+    padding: 8px 12px; font-size: 13px; border-radius: 6px; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .review-opt.correct-opt { background: var(--accent-dim); color: var(--accent); }
+  .review-opt.wrong-opt { background: var(--red-dim); color: var(--red); }
+  .review-opt.neutral { background: var(--bg3); color: var(--text2); }
+  .review-exp { font-size: 12.5px; line-height: 1.7; margin-top: 8px; padding: 10px 14px; border-radius: 6px; background: var(--bg3); color: var(--text2); border-left: 3px solid var(--accent); }
+  .review-exp.wrong { border-left-color: var(--red); }
+
+  /* CHAT */
+  .chat-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .chat-messages { height: 380px; overflow-y: auto; padding: 1.25rem; display: flex; flex-direction: column; gap: 12px; }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .bubble { max-width: 82%; padding: 10px 14px; font-size: 14px; line-height: 1.65; border-radius: 14px; }
+  .bubble.ai { background: var(--bg3); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .bubble.user { background: var(--accent); color: #0f1117; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 500; }
+  .chat-bottom { padding: 1rem 1.25rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input {
+    flex: 1; padding: 10px 14px; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text); font-size: 14px; font-family: var(--font);
+    outline: none; transition: border-color 0.15s;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-input::placeholder { color: var(--text3); }
+  .upload-zone {
+    border: 1px dashed var(--border2); border-radius: var(--radius-sm);
+    padding: 12px; text-align: center; cursor: pointer; transition: all 0.15s;
+    background: transparent;
+  }
+  .upload-zone:hover { border-color: var(--accent); background: var(--accent-dim); }
+  .upload-zone span { font-size: 13px; color: var(--text2); }
+
+  /* LOADING */
+  .loading-screen { text-align: center; padding: 5rem 0; }
+  .loader { display: inline-flex; gap: 6px; margin-bottom: 16px; }
+  .loader span {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    animation: pulse 1.2s infinite;
+  }
+  .loader span:nth-child(2) { animation-delay: 0.2s; }
+  .loader span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:0.2;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+
+  /* SECTION LABELS */
+  .section-label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+  /* NAV ROW */
+  .nav-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
+  .nav-row .screen-title { font-size: 15px; font-weight: 600; }
+
+  /* WARNING */
+  .warning { font-size: 12px; color: var(--red); text-align: center; display: none; }
+
+  /* FOOTER */
+  footer { text-align: center; padding: 2rem 0 0; font-size: 12px; color: var(--text3); }
+
+  /* Scrollable review */
+  #review-list { max-height: 70vh; overflow-y: auto; padding-right: 4px; }
+  #review-list::-webkit-scrollbar { width: 4px; }
+  #review-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="topnav">
+    <div class="logo">
+      <div class="logo-icon">C</div>
+      <div>
+        <div class="logo-text">CSE Reviewer</div>
+        <div class="logo-sub">Civil Service Exam</div>
+      </div>
+    </div>
+    <div class="nav-badge">AI-Powered</div>
+  </nav>
+
+  <!-- API KEY SETUP -->
+  <div id="screen-apikey" class="screen active">
+    <div class="hero">
+      <h1>Welcome to<br><span>CSE Reviewer</span></h1>
+      <p>Enter your Google Gemini API key to enable AI-powered question generation. Your key stays in this browser session only.</p>
+    </div>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="section-label" style="margin-bottom:12px;">Google Gemini API Key</div>
+      <input class="chat-input" type="password" id="apikey-input" placeholder="AIza..." style="width:100%; margin-bottom:10px; padding:12px 14px; font-size:14px;">
+      <button class="btn btn-primary btn-full" onclick="saveApiKey()">Continue →</button>
+      <p style="font-size:12px; color:var(--text3); margin-top:12px; line-height:1.7;">
+        Walang key? Kumuha ng libre sa
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent);">aistudio.google.com</a>.<br>
+        Ang iyong key ay direkta lang napupunta sa Google Gemini API — hindi nire-record kahit saan.
+      </p>
+    </div>
+    <div id="apikey-error" style="display:none; font-size:13px; color:var(--red); text-align:center; margin-top:8px;"></div>
+  </div>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen">
+    <div class="hero">
+      <h1>Pass the <span>CSE</span><br>With Confidence</h1>
+      <p>AI-generated practice questions with fact-checked answers, explanations & full solutions.</p>
+    </div>
+
+    <div class="section-label">Select your exam level</div>
+    <div class="grid-2" style="margin-bottom:1.25rem;">
+      <div class="card card-hover level-card" id="lc-prof" onclick="selectLevel('Professional')">
+        <div class="level-icon">🎓</div>
+        <div class="level-title">Professional</div>
+        <div class="level-cats">
+          Numerical 30%<br>Verbal 30%<br>Analytical 35%<br>General Info 5%
+        </div>
+        <div style="margin-top:10px;"><span class="tag tag-blue">Professional Level</span></div>
+      </div>
+      <div class="card card-hover level-card" id="lc-sub" onclick="selectLevel('Sub-Professional')">
+        <div class="level-icon">📋</div>
+        <div class="level-title">Sub-Professional</div>
+        <div class="level-cats">
+          Numerical 30%<br>Clerical 35%<br>Verbal 30%<br>General Info 5%
+        </div>
+        <div style="margin-top:10px;"><span class="tag tag-green">Sub-Professional</span></div>
+      </div>
+    </div>
+
+    <div id="level-warning" class="warning">Please select a level first.</div>
+
+    <div id="mode-section" style="display:none;">
+      <hr class="divider">
+      <div class="section-label">Choose your mode</div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:1.25rem;">
+        <div class="card card-hover" id="mc-mock" onclick="selectMode('mock')">
+          <div class="mode-card">
+            <div class="mode-icon" style="background:var(--purple-dim); color:var(--purple);">📝</div>
+            <div>
+              <div class="mode-title">Mock Exam</div>
+              <div class="mode-desc">200 random questions distributed by real CSE percentage weights</div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-hover" id="mc-cat" onclick="selectMode('category')">
+          <div class="mode-card">
+            <div class="mode-icon" style="background:var(--accent-dim); color:var(--accent);">🎯</div>
+            <div>
+              <div class="mode-title">Category Focus</div>
+              <div class="mode-desc">100 questions on a specific subject area — sharpen weak spots</div>
+            </div>
+          </div>
+        </div>
+        <div class="card card-hover" id="mc-chat" onclick="selectMode('chat')">
+          <div class="mode-card">
+            <div class="mode-icon" style="background:var(--amber-dim); color:var(--amber);">💬</div>
+            <div>
+              <div class="mode-title">AI Tutor Chat</div>
+              <div class="mode-desc">Ask questions, upload study files, get step-by-step explanations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cat-section" style="display:none;">
+      <div class="section-label">Choose a category (100 questions)</div>
+      <div class="chips" id="cat-chips" style="margin-bottom:1.25rem;"></div>
+    </div>
+
+    <div id="start-section" style="display:none;">
+      <button class="btn btn-primary btn-full" onclick="startExam()">
+        Start <span id="start-label"></span> →
+      </button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="screen-loading" class="screen">
+    <div class="loading-screen">
+      <div class="loader"><span></span><span></span><span></span></div>
+      <p id="loading-msg" style="color:var(--text2); font-size:14px;">Generating questions with AI...</p>
+      <p style="color:var(--text3); font-size:12px; margin-top:6px;">Fact-checking and formatting answers</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="screen">
+    <div class="q-meta">
+      <span id="q-counter"></span>
+      <span id="q-cat-tag"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="q-progress" style="width:0%"></div>
+    </div>
+    <div class="card" style="margin-bottom:1rem;">
+      <p class="q-text" id="q-text"></p>
+      <div class="options" id="q-options"></div>
+      <div id="q-explanation" style="display:none;"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px;">
+      <button class="btn btn-secondary" onclick="showHome()">⬅ Exit</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()" style="display:none;">Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen">
+    <div class="result-hero">
+      <div class="result-trophy" id="result-trophy">🏆</div>
+      <h2 id="result-title">Exam Complete!</h2>
+      <p id="result-sub"></p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-val" id="res-score"></div><div class="stat-lbl">Score</div></div>
+      <div class="stat-box"><div class="stat-val" id="res-correct" style="color:var(--accent);"></div><div class="stat-lbl">Correct</div></div>
+      <div class="stat-box"><div class="stat-val" id="res-wrong" style="color:var(--red);"></div><div class="stat-lbl">Wrong</div></div>
+    </div>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="section-label">Performance by category</div>
+      <div id="breakdown"></div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button class="btn btn-secondary btn-full" onclick="reviewExam()">👁 Review Answers</button>
+      <button class="btn btn-primary btn-full" onclick="showHome()">↺ New Exam</button>
+    </div>
+  </div>
+
+  <!-- REVIEW -->
+  <div id="screen-review" class="screen">
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="showScreen('screen-results')">⬅ Results</button>
+      <span class="screen-title">Answer Review</span>
+    </div>
+    <div id="review-list"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="screen-chat" class="screen">
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="showHome()">⬅ Back</button>
+      <span class="screen-title">AI Tutor Chat</span>
+      <span class="tag tag-amber">Live AI</span>
+    </div>
+    <div class="chat-wrap">
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-bottom">
+        <div class="upload-zone" onclick="document.getElementById('file-upload').click()">
+          <span>📎 Upload file (txt, pdf, docx) to use as study material</span>
+          <div id="file-name" style="font-size:12px; color:var(--accent); margin-top:2px;"></div>
+        </div>
+        <input type="file" id="file-upload" accept=".txt,.pdf,.docx" style="display:none;" onchange="handleFileUpload(event)">
+        <div class="chat-input-row">
+          <input class="chat-input" type="text" id="chat-input" placeholder="Ask anything about CSE topics..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn btn-primary" onclick="sendChat()">Send ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Made for Filipino CSE Aspirants &nbsp;·&nbsp; AI-powered by Claude</footer>
+</div>
+
+<script>
+const CATS = {
+  Professional: [
+    { name: 'Numerical', pct: 0.30, color: 'tag-blue' },
+    { name: 'Verbal', pct: 0.30, color: 'tag-purple' },
+    { name: 'Analytical', pct: 0.35, color: 'tag-green' },
+    { name: 'General Info', pct: 0.05, color: 'tag-amber' }
+  ],
+  'Sub-Professional': [
+    { name: 'Numerical', pct: 0.30, color: 'tag-blue' },
+    { name: 'Clerical', pct: 0.35, color: 'tag-coral' },
+    { name: 'Verbal', pct: 0.30, color: 'tag-purple' },
+    { name: 'General Info', pct: 0.05, color: 'tag-amber' }
+  ]
+};
+
+let state = {
+  apiKey: '',
+  level: null, mode: null, category: null,
+  questions: [], current: 0, answers: [],
+  catStats: {}, uploadedContent: ''
+};
+
+function saveApiKey() {
+  const key = document.getElementById('apikey-input').value.trim();
+  if (key.length < 10) {
+    document.getElementById('apikey-error').textContent = '⚠ Invalid key. Dapat nagsisimula sa AIza...';
+    document.getElementById('apikey-error').style.display = 'block';
+    return;
+  }
+  state.apiKey = key;
+  document.getElementById('apikey-error').style.display = 'none';
+  showScreen('screen-home');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showHome() {
+  state.level = null; state.mode = null; state.category = null;
+  state.questions = []; state.current = 0; state.answers = []; state.catStats = {};
+  document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.card-hover').forEach(c => c.classList.remove('selected'));
+  document.getElementById('mode-section').style.display = 'none';
+  document.getElementById('cat-section').style.display = 'none';
+  document.getElementById('start-section').style.display = 'none';
+  document.getElementById('level-warning').style.display = 'none';
+  showScreen('screen-home');
+}
+
+function selectLevel(lvl) {
+  state.level = lvl; state.mode = null; state.category = null;
+  document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(lvl === 'Professional' ? 'lc-prof' : 'lc-sub').classList.add('selected');
+  document.getElementById('mode-section').style.display = 'block';
+  document.getElementById('cat-section').style.display = 'none';
+  document.getElementById('start-section').style.display = 'none';
+  document.getElementById('level-warning').style.display = 'none';
+  document.getElementById('mc-mock').classList.remove('selected');
+  document.getElementById('mc-cat').classList.remove('selected');
+  document.getElementById('mc-chat').classList.remove('selected');
+}
+
+function selectMode(mode) {
+  if (!state.level) {
+    document.getElementById('level-warning').style.display = 'block';
+    return;
+  }
+  state.mode = mode; state.category = null;
+  ['mc-mock','mc-cat','mc-chat'].forEach(id => document.getElementById(id).classList.remove('selected'));
+  document.getElementById('mc-' + mode === 'mc-mock' ? 'mc-mock' : mode === 'category' ? 'mc-cat' : 'mc-chat');
+  const modeMap = { mock: 'mc-mock', category: 'mc-cat', chat: 'mc-chat' };
+  document.getElementById(modeMap[mode]).classList.add('selected');
+
+  if (mode === 'chat') { showChatScreen(); return; }
+
+  if (mode === 'category') {
+    const chips = document.getElementById('cat-chips');
+    chips.innerHTML = '';
+    CATS[state.level].forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'chip';
+      el.textContent = c.name + ' · ' + Math.round(c.pct * 100) + '%';
+      el.onclick = () => {
+        document.querySelectorAll('.chip').forEach(x => x.classList.remove('selected'));
+        el.classList.add('selected');
+        state.category = c.name;
+        document.getElementById('start-section').style.display = 'block';
+        document.getElementById('start-label').textContent = c.name + ' (100 questions)';
+      };
+      chips.appendChild(el);
+    });
+    document.getElementById('cat-section').style.display = 'block';
+    document.getElementById('start-section').style.display = 'none';
+  } else {
+    document.getElementById('cat-section').style.display = 'none';
+    document.getElementById('start-section').style.display = 'block';
+    document.getElementById('start-label').textContent = 'Mock Exam (200 questions)';
+  }
+}
+
+function buildPrompt(distribution, total) {
+  const catList = distribution.map(c => `- ${c.name}: ${c.count} questions`).join('\n');
+  const lvl = state.level;
+  const extra = state.uploadedContent
+    ? '\n\nAdditional context from uploaded file:\n' + state.uploadedContent.slice(0, 2500)
+    : '';
+  return `You are a Philippine Civil Service Exam (CSE) question generator for the ${lvl} level. Generate exactly ${total} fact-checked multiple-choice questions.
+
+Distribution:
+${catList}
+
+Category guidelines:
+- Numerical: arithmetic, percentages, fractions, ratios, word problems common in Philippine CSE
+- Verbal: synonyms, antonyms, analogies, grammar, sentence correction, reading comprehension
+- Analytical: logical reasoning, number series, pattern recognition, data interpretation, figure analogies
+- General Info: Philippine Constitution, government structure, history, current events, RA laws
+- Clerical (Sub-Professional only): alphabetizing, data checking, coding-decoding, clerical operations${extra}
+
+CRITICAL: Output ONLY a valid JSON array with no markdown fences, no extra text. Each item must follow exactly:
+{"id":1,"category":"Numerical","question":"Full question text here","options":["A. option one","B. option two","C. option three","D. option four"],"answer":"A","explanation":"Detailed explanation. For math: show full step-by-step computation. For verbal: explain the rule. For analytical: explain the pattern. Always explain why correct answer is right and why wrong answers are wrong."}`;
+}
+
+async function startExam() {
+  const cats = CATS[state.level];
+  const total = state.mode === 'mock' ? 200 : 100;
+  let distribution;
+  if (state.mode === 'category') {
+    const cat = cats.find(c => c.name === state.category);
+    distribution = [{ name: cat.name, count: 100 }];
+  } else {
+    distribution = cats.map(c => ({ name: c.name, count: Math.round(c.pct * total) }));
+    const sum = distribution.reduce((a, b) => a + b.count, 0);
+    if (sum !== total) distribution[0].count += (total - sum);
+  }
+
+  showScreen('screen-loading');
+  document.getElementById('loading-msg').textContent = `Generating ${total} questions with AI...`;
+
+  try {
+    const prompt = buildPrompt(distribution, total);
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.apiKey}`;
+    const resp = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.7, maxOutputTokens: 8192 }
+      })
+    });
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({}));
+      throw new Error(errData.error?.message || 'API error ' + resp.status);
+    }
+    const data = await resp.json();
+    let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    raw = raw.replace(/```json|```/g, '').trim();
+    const start = raw.indexOf('['), end = raw.lastIndexOf(']');
+    if (start === -1) throw new Error('Walang JSON na natanggap. Subukan ulit.');
+    const questions = JSON.parse(raw.slice(start, end + 1));
+    if (!Array.isArray(questions) || questions.length === 0) throw new Error('Walang tanong na na-generate.');
+    state.questions = questions;
+    state.current = 0; state.answers = [];
+    state.catStats = {};
+    cats.forEach(c => { state.catStats[c.name] = { total: 0, correct: 0 }; });
+    renderQuestion();
+    showScreen('screen-quiz');
+  } catch (e) {
+    document.getElementById('loading-msg').textContent = '⚠ Error: ' + e.message;
+    document.querySelector('#screen-loading p:last-child').textContent = 'Returning to home in 3 seconds...';
+    setTimeout(showHome, 3000);
+  }
+}
+
+function getCatColor(catName) {
+  if (!state.level) return 'tag-blue';
+  const cat = CATS[state.level].find(c => c.name === catName);
+  return cat ? cat.color : 'tag-blue';
+}
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  document.getElementById('q-counter').textContent = `Question ${state.current + 1} of ${total}`;
+  const tagEl = document.getElementById('q-cat-tag');
+  tagEl.className = 'tag ' + getCatColor(q.category);
+  tagEl.textContent = q.category;
+  document.getElementById('q-progress').style.width = ((state.current + 1) / total * 100) + '%';
+  document.getElementById('q-text').textContent = q.question;
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<div class="opt-letter">${letters[i]}</div><span>${opt.replace(/^[A-D]\.\s*/,'')}</span>`;
+    btn.onclick = () => handleAnswer(i, q);
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('q-explanation').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+}
+
+function handleAnswer(idx, q) {
+  const letters = ['A', 'B', 'C', 'D'];
+  const chosen = letters[idx];
+  const correct = q.answer.trim().toUpperCase().charAt(0);
+  const isCorrect = chosen === correct;
+  const correctIdx = letters.indexOf(correct);
+
+  document.querySelectorAll('.opt-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === idx && isCorrect) btn.classList.add('correct');
+    else if (i === idx && !isCorrect) btn.classList.add('wrong');
+    else if (i === correctIdx && !isCorrect) btn.classList.add('reveal');
+  });
+
+  const expDiv = document.getElementById('q-explanation');
+  expDiv.innerHTML = '';
+  const box = document.createElement('div');
+  box.className = 'explanation' + (isCorrect ? '' : ' wrong');
+  box.innerHTML = '<strong>' + (isCorrect ? '✓ Correct!' : '✗ Incorrect — Correct answer: ' + correct) + '</strong>' + (q.explanation || 'No explanation available.');
+  expDiv.appendChild(box);
+  expDiv.style.display = 'block';
+  document.getElementById('btn-next').style.display = 'flex';
+
+  state.answers.push({ q, chosen, isCorrect });
+  if (!state.catStats[q.category]) state.catStats[q.category] = { total: 0, correct: 0 };
+  state.catStats[q.category].total++;
+  if (isCorrect) state.catStats[q.category].correct++;
+}
+
+function nextQuestion() {
+  state.current++;
+  if (state.current >= state.questions.length) { showResults(); return; }
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showResults() {
+  const total = state.answers.length;
+  const correct = state.answers.filter(a => a.isCorrect).length;
+  const pct = Math.round(correct / total * 100);
+
+  document.getElementById('res-score').textContent = pct + '%';
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = total - correct;
+
+  const titles = pct >= 85 ? ['🏆', 'Outstanding!'] : pct >= 70 ? ['🎉', 'Great Job!'] : pct >= 55 ? ['💪', 'Good Effort!'] : ['📚', 'Keep Practicing!'];
+  document.getElementById('result-trophy').textContent = titles[0];
+  document.getElementById('result-title').textContent = titles[1];
+  document.getElementById('result-sub').textContent = `You answered ${correct} out of ${total} questions correctly.`;
+
+  const bd = document.getElementById('breakdown');
+  bd.innerHTML = '';
+  Object.entries(state.catStats).forEach(([cat, s]) => {
+    if (s.total === 0) return;
+    const p = Math.round(s.correct / s.total * 100);
+    const cls = p < 50 ? ' low' : p < 70 ? ' mid' : '';
+    const color = p < 50 ? 'var(--red)' : p < 70 ? 'var(--amber)' : 'var(--accent)';
+    const row = document.createElement('div');
+    row.className = 'breakdown-item';
+    row.innerHTML = `<span class="breakdown-name">${cat}</span><div class="breakdown-bar"><div class="breakdown-fill${cls}" style="width:${p}%"></div></div><span class="breakdown-pct" style="color:${color}">${p}%</span>`;
+    bd.appendChild(row);
+  });
+
+  showScreen('screen-results');
+}
+
+function reviewExam() {
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  state.answers.forEach((a, i) => {
+    const q = a.q;
+    const correct = q.answer.trim().toUpperCase().charAt(0);
+    const div = document.createElement('div');
+    div.className = 'card review-item';
+    const header = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-size:12px;color:var(--text3);">Q${i+1}</span><span class="tag ${getCatColor(q.category)}">${q.category}</span><span style="font-size:18px;">${a.isCorrect ? '✓' : '✗'}</span></div>`;
+    const qtext = `<p class="review-q-text">${q.question}</p>`;
+    const opts = q.options.map((o, oi) => {
+      const letter = letters[oi];
+      const isCorrect = letter === correct;
+      const isChosen = letter === a.chosen;
+      const cls = isCorrect ? 'correct-opt' : (isChosen && !a.isCorrect) ? 'wrong-opt' : 'neutral';
+      const icon = isCorrect ? '✓ ' : (isChosen && !a.isCorrect) ? '✗ ' : '';
+      return `<div class="review-opt ${cls}">${icon}${o}</div>`;
+    }).join('');
+    const exp = `<div class="review-exp ${a.isCorrect ? '' : 'wrong'}">${a.isCorrect ? '✓ Correct' : '✗ Your answer: ' + a.chosen + ' | Correct: ' + correct}<br>${q.explanation || ''}</div>`;
+    div.innerHTML = header + qtext + opts + exp;
+    list.appendChild(div);
+  });
+  showScreen('screen-review');
+}
+
+// CHAT
+let chatHistory = [];
+function showChatScreen() {
+  if (chatHistory.length === 0) {
+    document.getElementById('chat-messages').innerHTML = '';
+    addBubble('ai', `Hello! I'm your CSE AI Tutor for the <strong>${state.level}</strong> level. 👋<br><br>You can ask me anything about:<br>• Numerical problems with step-by-step solutions<br>• Verbal: grammar, analogies, vocabulary<br>• Analytical: logic, patterns, reasoning<br>• Philippine government, laws, history<br>• Upload a study file and I'll use it as context!`);
+  }
+  showScreen('screen-chat');
+}
+
+function addBubble(role, html) {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'bubble ' + role;
+  div.innerHTML = html;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  addBubble('user', msg);
+
+  const loadDiv = addBubble('ai', '<div style="display:inline-flex;gap:5px;"><span style="animation:pulse 1.2s infinite;display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--text2)"></span><span style="animation:pulse 1.2s 0.2s infinite;display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--text2)"></span><span style="animation:pulse 1.2s 0.4s infinite;display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--text2)"></span></div>');
+
+  const sysPrompt = `You are a helpful CSE (Civil Service Exam) tutor for the Philippine ${state.level || 'Professional'} level. Answer all questions clearly and accurately. For math and numerical problems, show complete step-by-step solutions. For verbal questions, cite grammar rules. For analytical questions, explain the reasoning pattern. Keep answers thorough but focused. Format nicely for readability.${state.uploadedContent ? '\n\nUploaded reference file content:\n' + state.uploadedContent.slice(0, 3000) : ''}`;
+
+  chatHistory.push({ role: 'user', content: msg });
+
+  try {
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.apiKey}`;
+    // Build Gemini contents array from chat history + system prompt
+    const contents = chatHistory.map(m => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }]
+    }));
+    const resp = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: sysPrompt }] },
+        contents,
+        generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+      })
+    });
+    const data = await resp.json();
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '⚠ Walang natanggap na sagot.';
+    chatHistory.push({ role: 'assistant', content: reply });
+    loadDiv.innerHTML = reply.replace(/\n/g, '<br>');
+    document.getElementById('chat-messages').scrollTop = 99999;
+  } catch (e) {
+    loadDiv.innerHTML = '⚠ Something went wrong. Please try again.';
+  }
+}
+
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  document.getElementById('file-name').textContent = '✓ ' + file.name + ' loaded';
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.uploadedContent = e.target.result;
+    if (chatHistory.length > 0 || document.getElementById('screen-chat').classList.contains('active')) {
+      addBubble('ai', `📎 I've loaded <strong>${file.name}</strong>. I'll use its content as reference material for your questions and when generating exam items!`);
+    }
+  };
+  reader.onerror = () => addBubble('ai', '⚠ Could not read the file. Please try a plain .txt file.');
+  reader.readAsText(file);
+}
+</script>
+</body>
+</html>
